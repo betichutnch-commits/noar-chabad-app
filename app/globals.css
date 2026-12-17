@@ -105,6 +105,84 @@ body {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+
+  /* Medical Preparation Sheet: A4 margins; footer line injected per-document via <style>. */
+  @page medical-sheet {
+    size: A4;
+    /* Bottom margin reserves room for the compact 1–2 line running footer (no top running header). */
+    margin: 14mm 14mm 18mm 14mm;
+    @top-left {
+      content: none;
+    }
+    @top-center {
+      content: none;
+    }
+    @top-right {
+      content: none;
+    }
+    @bottom-left {
+      content: none;
+    }
+    @bottom-center {
+      content: none;
+    }
+    @bottom-right {
+      content: none;
+    }
+  }
+
+  /* Critical: override global 210mm width when printing medical sheet so content fits 178mm printable area */
+  html:has(.medical-sheet-page),
+  body:has(.medical-sheet-page) {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  .medical-sheet-page {
+    page: medical-sheet;
+    position: static !important;
+    transform: none !important;
+    contain: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: white !important;
+    font-size: 11.5pt !important;
+    line-height: 1.45 !important;
+    box-sizing: border-box !important;
+  }
+
+  .medical-sheet-page * {
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .medical-sheet-table {
+    position: static !important;
+    z-index: auto !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse;
+  }
+
+  /* Old repeating thead/tfoot print chrome removed — footer comes from @page only. */
+  .medical-sheet-print-head,
+  .medical-sheet-print-foot {
+    display: none !important;
+  }
 }
 
 /* אפקט זכוכית יוקרתי */

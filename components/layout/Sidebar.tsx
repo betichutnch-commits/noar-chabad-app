@@ -6,8 +6,9 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabaseClient'
 import { 
-  Home, PlusCircle, FileText, User, MessageSquare, LogOut, Bell, X
+  Home, PlusCircle, FileText, User, MessageSquare, LogOut, Bell, X, FileHeart
 } from 'lucide-react'
+import { useMedicalAccess } from '@/hooks/useMedicalAccess'
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -17,11 +18,13 @@ interface SidebarProps {
 
 export const Sidebar = ({ isOpen = true, onClose, showDeptReview = false }: SidebarProps) => {
   const pathname = usePathname();
+  const medicalAccess = useMedicalAccess();
 
   const menuItems = [
     { label: 'ראשי', href: '/dashboard', icon: Home, exact: true },
     { label: 'הודעות ועדכונים', href: '/dashboard/inbox', icon: Bell },
     ...(showDeptReview ? [{ label: 'אישור ראשוני מחלקתי', href: '/hq/dept-review', icon: FileText }] : []),
+    ...(medicalAccess.ok ? [{ label: 'מידע רפואי', href: '/medical', icon: FileHeart }] : []),
     { label: 'בקשת פש"ש חדשה', href: '/dashboard/new-trip', icon: PlusCircle },
     { label: 'הטיולים שלי', href: '/dashboard/my-trips', icon: FileText },
     { label: 'פרופיל אישי', href: '/dashboard/profile', icon: User },

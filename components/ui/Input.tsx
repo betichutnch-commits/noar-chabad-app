@@ -7,7 +7,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ label, icon, className = '', error, ...props }, ref) => {
+  ({ label, icon, className = '', error, dir = 'rtl', ...props }, ref) => {
     return (
       <div className="w-full">
         {label && (
@@ -18,7 +18,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <div className="relative group">
           <input
             ref={ref}
-            dir="rtl" // מכריח כיוון עברית
+            dir={dir}
             className={`
               w-full bg-surface-muted text-text-primary text-sm font-bold placeholder:text-text-muted placeholder:font-normal
               border border-border-subtle rounded-xl py-3.5 outline-none transition-all

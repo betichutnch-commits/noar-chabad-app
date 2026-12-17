@@ -32,9 +32,17 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!.env.medical-isolated.local.example
 
 # vercel
 .vercel
+
+# local medical acceptance artifacts (never commit)
+/tmp-medical*.pdf
+/tmp-pdf-pages/
+/tmp-pdf-pages-ui/
+/scripts/_tmp*
 
 # typescript
 *.tsbuildinfo

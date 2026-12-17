@@ -2,6 +2,9 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isDeptReviewOfficer, isManagerUser } from '@/lib/auth'
 import { isUserApprovedForAppAccess } from '@/lib/accountApproval'
+import { isMedicalDemoMode } from '@/lib/medical/access'
+import { isMedicalDatabasePersistenceEnabled } from '@/lib/medical/persistence'
+import { userHasMedicalModuleAccess } from '@/lib/medical/serverAccess'
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -43,8 +46,9 @@ export async function proxy(request: NextRequest) {
   const isDashboardRoute = request.nextUrl.pathname.startsWith('/dashboard')
   const isManagerRoute = request.nextUrl.pathname.startsWith('/manager')
   const isHqRoute = request.nextUrl.pathname.startsWith('/hq')
+  const isMedicalRoute = request.nextUrl.pathname.startsWith('/medical')
   const isLegacyDeptReviewRoute = request.nextUrl.pathname.startsWith('/manager/dept-review')
-  const isAppShell = isDashboardRoute || isManagerRoute || isHqRoute
+  const isAppShell = isDashboardRoute || isManagerRoute || isHqRoute || isMedicalRoute
 
   if (!user && isAppShell) {
     const loginUrl = new URL('/', request.url)
@@ -90,9 +94,24 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  if (user && isMedicalRoute) {
+    // Trip manager / tech_admin roles do NOT imply medical access.
+    // Database persistence: always enforce medical_user_grants (demo flags never bypass).
+    // Pure demo_memory: allow the shell so the user can copy userId for allowlist setup.
+    const requireDbGrant =
+      isMedicalDatabasePersistenceEnabled() || !isMedicalDemoMode()
+    if (requireDbGrant) {
+      const allowed = await userHasMedicalModuleAccess(user, supabase)
+      if (!allowed) {
+        lockResponseToRedirect = true
+        return NextResponse.redirect(new URL('/dashboard', request.url))
+      }
+    }
+  }
+
   return supabaseResponse
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/manager/:path*', '/hq/:path*'],
+  matcher: ['/dashboard/:path*', '/manager/:path*', '/hq/:path*', '/medical/:path*'],
 }

@@ -6,8 +6,9 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabaseClient'
 import { 
-  LayoutDashboard, CheckSquare, Users, LogOut, Mail, User, X, FileBarChart, Settings
+  LayoutDashboard, CheckSquare, Users, LogOut, Mail, User, X, FileBarChart, Settings, FileHeart
 } from 'lucide-react'
+import { useMedicalAccess } from '@/hooks/useMedicalAccess'
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -16,6 +17,7 @@ interface SidebarProps {
 
 export const ManagerSidebar = ({ isOpen = true, onClose }: SidebarProps) => {
   const pathname = usePathname();
+  const medicalAccess = useMedicalAccess();
   const [counts, setCounts] = useState({ pendingTrips: 0, pendingUsers: 0 });
   
   useEffect(() => {
@@ -66,6 +68,9 @@ export const ManagerSidebar = ({ isOpen = true, onClose }: SidebarProps) => {
         badge: counts.pendingUsers,
         badgeColor: 'bg-purple-500',
     },
+    ...(medicalAccess.ok
+      ? [{ label: 'מידע רפואי', href: '/medical', icon: FileHeart }]
+      : []),
     { label: 'דוחות ונתונים', href: '/manager/reports', icon: FileBarChart },
     { label: 'הגדרות מערכת', href: '/manager/settings', icon: Settings },
     { label: 'פרופיל אישי', href: '/manager/profile', icon: User },
